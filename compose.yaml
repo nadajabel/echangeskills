@@ -1,0 +1,34 @@
+name: skillswap
+services:
+  mysql:
+    image: mysql:8.4
+    # Serveur de développement local, sans réplication ni journal binaire.
+    command: ["--skip-log-bin"]
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_DATABASE: skillswap
+      MYSQL_USER: skillswap_local
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_local
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+      MYSQL_ROOT_HOST: localhost
+    secrets:
+      - mysql_local
+      - mysql_root
+    volumes:
+      - donnees_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--protocol=tcp", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  donnees_mysql:
+
+secrets:
+  mysql_local:
+    file: "${LOCALAPPDATA:?LOCALAPPDATA requis}/SkillSwap/mysql/local.txt"
+  mysql_root:
+    file: "${LOCALAPPDATA:?LOCALAPPDATA requis}/SkillSwap/mysql/root.txt"

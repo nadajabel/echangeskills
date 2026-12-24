@@ -1,0 +1,57 @@
+@startuml
+title SkillSwap — demande, réservation et règlement
+autonumber
+actor Sara
+actor Omar
+participant AppController as UI
+participant EchangeService as Service
+participant JdbcDAO as DAO
+database MySQL
+Sara -> UI : Demander Python
+UI -> Service : creer(Sara, Omar, Python, retour, type)
+Service --> UI : échange compatible
+UI -> DAO : creer(e)
+DAO -> MySQL : INSERT EN_ATTENTE
+Omar -> UI : Accepter
+UI -> DAO : transaction + verrouillage + relecture
+UI -> UI : e.repondre(Omar, true)
+UI -> DAO : statut(e)
+DAO -> MySQL : ACCEPTE et COMMIT
+Sara -> UI : Choisir date et durée
+UI -> DAO : transaction + verrouillage + relecture
+UI -> Service : reserver(e, Sara, date, minutes)
+Service -> Service : vérifier profils, créneaux et solde
+alt Indirect
+ Service -> Service : bloquer les SP
+ UI -> DAO : reservation(e)
+ DAO -> MySQL : séance + solde + BLOCAGE
+else Direct
+ UI -> DAO : reservation(e)
+ DAO -> MySQL : deux séances réciproques à 0 SP
+end
+DAO -> MySQL : COMMIT
+note over DAO, MySQL : ROLLBACK en cas d'erreur dans chaque transaction
+alt Annulation avant le début
+ Sara -> UI : Annuler la réservation
+ UI -> DAO : verrouiller et relire
+ UI -> Service : annuler(e, Sara)
+ UI -> DAO : annulation(e)
+ DAO -> MySQL : ANNULE + remboursement éventuel + COMMIT
+else Séances maintenues
+ loop Chaque séance après sa fin prévue
+ Sara -> UI : Confirmer
+ UI -> DAO : verrouiller et relire
+ UI -> Service : confirmer(e, s, Sara)
+ UI -> DAO : confirmation(e, numéro, Sara)
+ DAO -> MySQL : confirmation 1 et COMMIT
+ Omar -> UI : Confirmer
+ UI -> DAO : verrouiller et relire
+ UI -> Service : confirmer(e, s, Omar)
+ UI -> DAO : confirmation(e, numéro, Omar)
+ opt Séance indirecte
+ DAO -> MySQL : débit des SP bloqués, crédit, TRANSFERT
+ end
+ DAO -> MySQL : séance terminée, échange terminé si dernière, COMMIT
+ end
+end
+@enduml

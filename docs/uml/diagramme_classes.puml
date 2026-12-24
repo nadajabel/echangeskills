@@ -1,0 +1,94 @@
+@startuml
+!pragma layout smetana
+title SkillSwap — modèle métier
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+class Utilisateur {
+  - id : Long
+  - nom : String
+  - email : String
+  - role : Role
+  - actif : boolean
+  + seConnecter(password) : boolean
+  + maitrise(c) : boolean
+}
+class Administrateur
+class Competence {
+  nom : String
+  categorie : String
+}
+class UtilisateurCompetence {
+  niveau : Niveau
+  type : TypeCompetence
+}
+class Disponibilite {
+  debut : LocalDateTime
+  fin : LocalDateTime
+}
+class Portefeuille {
+  - solde : int
+  - pointsBloques : int
+  + bloquer(n)
+  + debiterBloques(n)
+  + crediter(n)
+}
+class Transaction {
+  montant : int
+  type : TypeTransaction
+}
+class Echange {
+  type : TypeEchange
+  - statut : Statut
+  + repondre(u, oui)
+}
+class Seance {
+  date : LocalDateTime
+  duree : int
+  points : int
+  + doubleConfirmation() : boolean
+  + statut() : String
+}
+class Evaluation {
+  note : int
+  commentaire : String
+  date : LocalDateTime
+}
+class Message {
+  contenu : String
+  dateEnvoi : LocalDateTime
+}
+class Objectif {
+  niveau : Niveau
+  heuresParSemaine : int
+  semaines : Integer
+}
+class ParcoursApprentissage {
+  titre : String
+  origine : String
+  + calculerProgression() : double
+}
+class Etape {
+  ordre : int
+  competences : List<String>
+  minutes : int
+  - statut : StatutEtape
+}
+Administrateur --|> Utilisateur
+Utilisateur "1" *-- "1" Portefeuille
+Utilisateur "1" *-- "*" Disponibilite
+Utilisateur "1" *-- "*" UtilisateurCompetence
+UtilisateurCompetence "*" --> "1" Competence
+Utilisateur "2" -- "*" Echange : demandeur et destinataire
+Echange "*" --> "1..2" Competence : demandée et retour
+Echange "1" *-- "0..2" Seance
+Seance "*" --> "1" Competence
+Seance "*" -- "2" Utilisateur : enseignant et apprenant
+Seance "1" -- "0..2" Evaluation
+Seance "1" -- "0..2" Transaction
+Transaction "*" -- "1..2" Portefeuille : source et destination
+Message "*" -- "2" Utilisateur : envoi et réception
+Utilisateur "1" -- "*" Objectif
+Objectif "1" -- "*" ParcoursApprentissage
+ParcoursApprentissage "1" *-- "*" Etape : ordre
+@enduml

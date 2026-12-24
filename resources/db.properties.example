@@ -1,0 +1,5 @@
+# Copie facultative dans resources/db.properties, ignorée par Git.
+# Le mode Docker local lit le secret Windows si DB_PASSWORD reste vide.
+DB_URL=jdbc:mysql://localhost:3306/skillswap
+DB_USER=skillswap_local
+DB_PASSWORD=

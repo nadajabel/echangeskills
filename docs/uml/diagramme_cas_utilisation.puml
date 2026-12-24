@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+left to right direction
+title SkillSwap — acteurs et fonctionnalités
+skinparam shadowing false
+actor "Étudiant" as E
+actor "Administrateur" as A
+actor "OpenAI (facultatif)" as IA
+rectangle SkillSwap {
+ usecase "Se connecter / se déconnecter" as Login
+ usecase "S’inscrire et gérer son profil,\nses compétences et créneaux" as Profil
+ usecase "Rechercher un partenaire" as Match
+ usecase "Créer ou adapter un parcours\net suivre ses étapes" as Plan
+ usecase "Demander et accepter\nun échange" as Dem
+ usecase "Réserver, annuler, confirmer" as Res
+ usecase "Consulter ses SkillPoints" as SP
+ usecase "Discuter et lire son historique" as Chat
+ usecase "Évaluer son partenaire" as Avis
+ usecase "Activer ou désactiver un compte" as Comptes
+ usecase "Gérer le catalogue" as Cat
+ usecase "Consulter les échanges, séances,\ntransactions et avis" as Suivi
+ usecase "Afficher les statistiques" as Stats
+}
+E --> Login
+E --> Profil
+E --> Match
+E --> Plan
+Plan ..> Match : <<include>>
+Plan -- IA
+E --> Dem
+E --> Res
+E --> SP
+E --> Chat
+E --> Avis
+A --> Login
+A --> Comptes
+A --> Cat
+A --> Suivi
+A --> Stats
+@enduml

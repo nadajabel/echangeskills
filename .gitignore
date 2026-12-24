@@ -1,0 +1,14 @@
+# Identifiants locaux JDBC
+/resources/db.properties
+
+# Compilation Java et pilote local
+/out/
+/lib/mysql-connector-j-*.jar
+/lib/gson-*.jar
+/lib/javafx/
+/*.lnk
+.env
+.env.*
+!.env.example
+/resources/ai.properties
+*.log
